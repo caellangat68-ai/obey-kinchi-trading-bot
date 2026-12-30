@@ -1,173 +1,566 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0f19">
-  <title>OBEY KINCHI TRADING BOT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>OBEY KINCHI TRADING BOT 2027</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+:root {
+  --bg:#080d19;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --text:#f4f7ff;
+  --muted:#9aa9c1;
+  --green:#19d69a;
+  --red:#ff536b;
+  --blue:#478bff;
+  --gold:#ffc857;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;padding:15px;
+}
+.container{max-width:1100px;margin:auto}
+header{text-align:center;padding:20px 5px}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px}
+.subtitle{color:var(--muted);margin-top:8px}
+.gold{color:var(--gold)}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;margin-bottom:14px
+}
+.panel{
+ background:var(--panel);border:1px solid #263650;
+ border-radius:14px;padding:16px;margin-bottom:14px;
+}
+.panel h3{margin:0 0 14px;color:var(--gold)}
+.label{font-size:12px;color:var(--muted);margin-bottom:7px}
+.value{font-size:23px;font-weight:bold;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
+input,select,button{
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #34445e;background:var(--panel2);
+ color:white;font-size:14px;margin:5px 0;
+}
+button{background:var(--blue);border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+button.stop{background:#a52b43}
+button.secondary{background:#35445e}
+button.green{background:#087e5b}
+button.goldbtn{background:#9c6b13}
+.status{padding:11px;border-radius:8px;background:#1b2940;margin:10px 0}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.market-buttons{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px
+}
+.market-buttons button{padding:12px 3px;font-size:12px}
+.market-buttons button.active{background:#087e5b;outline:2px solid var(--green)}
+.digits{
+ display:grid;grid-template-columns:repeat(5,1fr);gap:7px
+}
+.digit{
+ text-align:center;background:var(--panel2);
+ padding:12px 3px;border-radius:8px;
+ border:1px solid #34445e
+}
+.digit strong{font-size:19px;display:block}
+.bar{height:5px;background:#34445e;margin-top:8px;border-radius:5px}
+.bar span{display:block;height:100%;background:var(--green);border-radius:5px}
+.signal{
+ padding:16px;background:#172238;border-radius:10px;
+ text-align:center;font-size:21px;font-weight:bold;
+ margin:10px 0
+}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:10px 5px;border-bottom:1px solid #293851;text-align:left}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:550px){
+ .grid{grid-template-columns:1fr}
+ .market-buttons{grid-template-columns:repeat(3,1fr)}
+ .value{font-size:20px}
+}
+</style>
+</head>
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b0f19;
-      color: #ffffff;
-      min-height: 100vh;
-    }
+<body>
+<div class="container">
 
-    .container {
-      width: 100%;
-      max-width: 900px;
-      margin: auto;
-      padding: 16px;
-    }
+<header>
+ <div class="logo">🤖 OBEY <span class="gold">KINCHI</span></div>
+ <div class="logo">TRADING BOT 2027</div>
+ <div class="subtitle">Deriv Live Market Analysis Dashboard</div>
+ <p class="gold">GOD FIRST 🙏 | POWERED BY OBEY KINCHI</p>
+</header>
 
-    header {
-      text-align: center;
-      padding: 20px 10px;
-      margin-bottom: 16px;
-    }
+<div class="panel">
+ <h3>🔐 ACCOUNT CONNECTION</h3>
+ <div class="label">Select account type</div>
+ <select id="accountMode">
+  <option value="demo">DEMO ACCOUNT</option>
+  <option value="real">REAL ACCOUNT (READ ONLY)</option>
+ </select>
 
-    header h1 {
-      font-size: 26px;
-      margin-bottom: 8px;
-    }
+ <div class="label">Deriv API token</div>
+ <input id="token" type="password" placeholder="Paste your read-only API token">
 
-    header p {
-      color: #9ca3af;
-      font-size: 14px;
-    }
+ <button id="connectBtn" onclick="connectAccount()">CONNECT ACCOUNT</button>
+ <button class="secondary" onclick="disconnectAccount()">DISCONNECT</button>
 
-    .card {
-      background: #121827;
-      border: 1px solid #252d3d;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
+ <div class="status" id="connectionStatus">Not connected</div>
+ <div class="small">Your token stays in this browser session and is not saved by this dashboard. Never share it.</div>
+</div>
 
-    .card h2 {
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
+<div class="grid">
+ <div class="panel">
+  <div class="label">ACCOUNT BALANCE</div>
+  <div class="value" id="balance">---</div>
+  <div class="small" id="currency">Waiting for connection</div>
+ </div>
+ <div class="panel">
+  <div class="label">ACCOUNT TYPE</div>
+  <div class="value" id="accountDisplay">DEMO</div>
+  <div class="small" id="loginDisplay">Not connected</div>
+ </div>
+ <div class="panel">
+  <div class="label">TOTAL TICKS</div>
+  <div class="value" id="tickCount">0</div>
+ </div>
+ <div class="panel">
+  <div class="label">LAST DIGIT</div>
+  <div class="value gold" id="lastDigit">-</div>
+ </div>
+</div>
 
-    .status {
-      padding: 12px;
-      border-radius: 10px;
-      background: #1b2232;
-      color: #facc15;
-      text-align: center;
-      margin-bottom: 14px;
-      font-weight: bold;
-    }
+<div class="panel">
+ <h3>📊 SELECT MARKET</h3>
+ <div class="market-buttons">
+  <button class="active" data-symbol="1HZ10V" onclick="selectMarket(this)">VOL 10</button>
+  <button data-symbol="1HZ25V" onclick="selectMarket(this)">VOL 25</button>
+  <button data-symbol="1HZ50V" onclick="selectMarket(this)">VOL 50</button>
+  <button data-symbol="1HZ75V" onclick="selectMarket(this)">VOL 75</button>
+  <button data-symbol="1HZ100V" onclick="selectMarket(this)">VOL 100</button>
+ </div>
+ <div class="status" id="marketStatus">Selected: Volatility 10 (1s)</div>
+</div>
 
-    .balance-box {
-      text-align: center;
-      padding: 18px;
-      background: #0f1522;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
+<div class="panel">
+ <h3>🎯 DIGIT ANALYSIS</h3>
+ <div class="grid">
+  <div>
+   <div class="label">EVEN DIGITS</div>
+   <div class="value good" id="evenPercent">0%</div>
+  </div>
+  <div>
+   <div class="label">ODD DIGITS</div>
+   <div class="value gold" id="oddPercent">0%</div>
+  </div>
+ </div>
+ <div class="label">DIGIT FREQUENCY (0–9)</div>
+ <div class="digits" id="digitGrid"></div>
+ <p class="small">Analysis uses the latest 100 ticks. Percentages are historical observations, not predictions.</p>
+</div>
 
-    .balance-label {
-      color: #9ca3af;
-      font-size: 13px;
-    }
+<div class="panel">
+ <h3>🧠 STRATEGY SETTINGS</h3>
 
-    .balance {
-      font-size: 30px;
-      font-weight: bold;
-      margin-top: 6px;
-    }
+ <div class="label">Select strategy</div>
+ <select id="strategy" onchange="updateSignal()">
+  <option value="EVEN">EVEN</option>
+  <option value="ODD">ODD</option>
+  <option value="OVER">OVER 5</option>
+  <option value="UNDER">UNDER 4</option>
+  <option value="MATCHES">MATCHES</option>
+  <option value="DIFFERS">DIFFERS</option>
+ </select>
 
-    input,
-    select {
-      width: 100%;
-      padding: 13px;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      border-radius: 9px;
-      border: 1px solid #30394d;
-      background: #0b0f19;
-      color: #ffffff;
-      outline: none;
-    }
+ <div class="label">Target digit (MATCHES / DIFFERS)</div>
+ <select id="targetDigit" onchange="updateSignal()">
+  <option value="0">0</option><option value="1">1</option>
+  <option value="2">2</option><option value="3">3</option>
+  <option value="4">4</option><option value="5">5</option>
+  <option value="6">6</option><option value="7">7</option>
+  <option value="8">8</option><option value="9">9</option>
+ </select>
 
-    input:focus,
-    select:focus {
-      border-color: #38bdf8;
-    }
+ <div class="signal" id="signal">WAITING FOR DATA</div>
+ <div class="small" id="signalExplanation">Connect and start analysis to receive a signal.</div>
 
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 9px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+ <button class="green" id="startBtn" onclick="startAnalysis()">▶ START ANALYSIS</button>
+ <button class="stop" onclick="stopAnalysis()">■ STOP ANALYSIS</button>
+</div>
 
-    .connect-btn {
-      background: #2563eb;
-      color: white;
-    }
+<div class="panel">
+ <h3>🔊 SOUND ALERT SETTINGS</h3>
+ <label class="small"><input type="checkbox" id="soundEnabled" checked style="width:auto"> Enable sound alerts</label>
+ <button class="secondary" onclick="playSound('signal')">TEST SIGNAL SOUND</button>
+ <button class="green" onclick="playSound('positive')">TEST POSITIVE SOUND</button>
+ <button class="stop" onclick="playSound('negative')">TEST NEGATIVE SOUND</button>
+ <p class="small">These are notification sounds, not confirmed trading wins or losses. Browser sound may require a button tap first.</p>
+</div>
 
-    .start-btn {
-      background: #16a34a;
-      color: white;
-    }
+<div class="grid">
+ <div class="panel">
+  <div class="label">EVEN DIGITS COUNT</div>
+  <div class="value" id="evenCount">0</div>
+ </div>
+ <div class="panel">
+  <div class="label">ODD DIGITS COUNT</div>
+  <div class="value" id="oddCount">0</div>
+ </div>
+ <div class="panel">
+  <div class="label">SIGNALS GENERATED</div>
+  <div class="value" id="signalCount">0</div>
+ </div>
+ <div class="panel">
+  <div class="label">SAMPLE SIZE</div>
+  <div class="value" id="sampleSize">0</div>
+ </div>
+</div>
 
-    .stop-btn {
-      background: #dc2626;
-      color: white;
-    }
+<div class="panel">
+ <h3>📜 SIGNAL HISTORY</h3>
+ <div style="overflow-x:auto">
+ <table>
+  <thead><tr><th>TIME</th><th>MARKET</th><th>DIGIT</th><th>STRATEGY</th><th>RESULT</th></tr></thead>
+  <tbody id="history">
+   <tr><td colspan="5">No signals yet</td></tr>
+  </tbody>
+ </table>
+ </div>
+</div>
 
-    button:active {
-      transform: scale(0.98);
-    }
+<div class="panel">
+ <h3>🛡️ SAFETY INFORMATION</h3>
+ <p class="small">• This dashboard is for market observation and education.</p>
+ <p class="small">• No contract purchases or sales are performed.</p>
+ <p class="small">• No automatic trading or Martingale.</p>
+ <p class="small">• Stake, stop-loss and take-profit are not used to execute trades.</p>
+ <p class="small">• Historical digit frequency does not guarantee future outcomes.</p>
+ <p class="small">• Use read-only API permissions only.</p>
+</div>
 
-    .market-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+<footer>
+ OBEY KINCHI TRADING BOT 2027<br>
+ Created by Cael Langat (Obey Kinchi)<br>
+ GOD FIRST 🙏
+</footer>
 
-    .market {
-      background: #1a2232;
-      border: 1px solid #30394d;
-      padding: 14px 8px;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 13px;
-    }
+</div>
 
-    .market.active {
-      border-color: #38bdf8;
-      background: #10283a;
-    }
+<script>
+"use strict";
 
-    .strategy {
-      border: 1px solid #30394d;
-      background: #0f1522;
-      padding: 16px;
-      border-radius: 12px;
-    }
+const APP_ID = "33YEgeMEMABjNTsoZWwU5";
+const WS_URL = "wss://ws.derivws.com/websockets/v3?app_id=" + APP_ID;
 
-    .strategy h3 {
-      margin-bottom: 8px;
-    }
+let ws = null;
+let connected = false;
+let running = false;
+let symbol = "1HZ10V";
+let ticks = [];
+let digitCounts = Array(10).fill(0);
+let totalTicks = 0;
+let signalCount = 0;
+let lastSignalKey = "";
+let balanceSubscription = null;
+let tickSubscription = null;
+let requestId = 0;
+let pending = new Map();
 
-    .strategy p {
-      color: #9ca3af;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+const $ = id => document.getElementById(id);
 
-    .
+function send(data) {
+ if (!ws || ws.readyState !== WebSocket.OPEN) return;
+ const id = ++requestId;
+ data.req_id = id;
+ ws.send(JSON.stringify(data));
+}
+
+function connectAccount() {
+ const token = $("token").value.trim();
+ if (!token) {
+  alert("Please paste your Deriv read-only API token.");
+  return;
+ }
+ disconnectAccount();
+ $("connectionStatus").textContent = "Connecting...";
+ $("connectBtn").disabled = true;
+
+ ws = new WebSocket(WS_URL);
+
+ ws.onopen = () => {
+  ws.send(JSON.stringify({authorize:token}));
+ };
+
+ ws.onmessage = event => {
+  const data = JSON.parse(event.data);
+
+  if (data.error) {
+   $("connectionStatus").textContent = "Error: " + data.error.message;
+   $("connectionStatus").className = "status bad";
+   return;
+  }
+
+  if (data.msg_type === "authorize") {
+   connected = true;
+   $("connectionStatus").textContent = "Connected successfully";
+   $("connectionStatus").className = "status good";
+
+   const loginid = data.authorize.loginid || "Account connected";
+   const isDemo = loginid.startsWith("VRTC");
+   const actualMode = isDemo ? "DEMO" : "REAL";
+
+   $("accountDisplay").textContent = actualMode;
+   $("loginDisplay").textContent = loginid;
+
+   if ($("accountMode").value !== (isDemo ? "demo" : "real")) {
+    $("connectionStatus").textContent += " — Selected mode does not match token account.";
+   }
+
+   send({balance:1,subscribe:1});
+   if (running) subscribeTicks();
+  }
+
+  if (data.msg_type === "balance") {
+   const b = data.balance;
+   $("balance").textContent = Number(b.balance).toFixed(2);
+   $("currency").textContent = b.currency || "";
+   if (data.subscription) balanceSubscription = data.subscription.id;
+  }
+
+  if (data.msg_type === "tick") {
+   processTick(data.tick);
+   if (data.subscription) tickSubscription = data.subscription.id;
+  }
+ };
+
+ ws.onerror = () => {
+  $("connectionStatus").textContent = "Connection error. Check your internet.";
+  $("connectionStatus").className = "status bad";
+ };
+
+ ws.onclose = () => {
+  connected = false;
+  $("connectBtn").disabled = false;
+  $("connectionStatus").textContent = "Disconnected";
+  $("connectionStatus").className = "status";
+ };
+}
+
+function disconnectAccount() {
+ running = false;
+ if (ws) {
+  if (ws.readyState === WebSocket.OPEN) {
+   if (tickSubscription) send({forget:tickSubscription});
+   if (balanceSubscription) send({forget:balanceSubscription});
+  }
+  ws.close();
+ }
+ ws = null;
+ connected = false;
+ tickSubscription = null;
+ balanceSubscription = null;
+ $("connectBtn").disabled = false;
+ $("connectionStatus").textContent = "Not connected";
+}
+
+function selectMarket(button) {
+ document.querySelectorAll("[data-symbol]").forEach(b => b.classList.remove("active"));
+ button.classList.add("active");
+ symbol = button.dataset.symbol;
+ const names = {
+  "1HZ10V":"Volatility 10","1HZ25V":"Volatility 25",
+  "1HZ50V":"Volatility 50","1HZ75V":"Volatility 75",
+  "1HZ100V":"Volatility 100"
+ };
+ $("marketStatus").textContent = "Selected: " + names[symbol] + " (1s)";
+ ticks = [];
+ digitCounts = Array(10).fill(0);
+ totalTicks = 0;
+ lastSignalKey = "";
+ updateAnalysis();
+
+ if (running && connected) subscribeTicks();
+}
+
+function startAnalysis() {
+ if (!connected) {
+  alert("Connect your Deriv read-only account first.");
+  return;
+ }
+ running = true;
+ $("signal").textContent = "ANALYSIS RUNNING";
+ subscribeTicks();
+}
+
+function stopAnalysis() {
+ running = false;
+ if (ws && tickSubscription) {
+  send({forget:tickSubscription});
+  tickSubscription = null;
+ }
+ $("signal").textContent = "ANALYSIS STOPPED";
+ $("signalExplanation").textContent = "Market observation has stopped.";
+}
+
+function subscribeTicks() {
+ if (!connected || !running) return;
+ if (tickSubscription) {
+  send({forget:tickSubscription});
+  tickSubscription = null;
+ }
+ send({ticks:symbol,subscribe:1});
+}
+
+function processTick(tick) {
+ if (!running || !tick) return;
+
+ const quote = String(tick.quote);
+ const digit = Number(quote.slice(-1));
+
+ if (!Number.isInteger(digit) || digit < 0 || digit > 9) return;
+
+ totalTicks++;
+ ticks.push(digit);
+ digitCounts[digit]++;
+
+ if (ticks.length > 100) {
+  const removed = ticks.shift();
+  digitCounts[removed]--;
+ }
+
+ $("tickCount").textContent = totalTicks;
+ $("lastDigit").textContent = digit;
+ updateAnalysis();
+ updateSignal(digit);
+}
+
+function updateAnalysis() {
+ const total = ticks.length;
+ const even = ticks.filter(d => d % 2 === 0).length;
+ const odd = total - even;
+
+ $("sampleSize").textContent = total;
+ $("evenCount").textContent = even;
+ $("oddCount").textContent = odd;
+ $("evenPercent").textContent = total ? (even / total * 100).toFixed(1)+"%" : "0%";
+ $("oddPercent").textContent = total ? (odd / total * 100).toFixed(1)+"%" : "0%";
+
+ $("digitGrid").innerHTML = "";
+
+ for (let i=0;i<10;i++) {
+  const count = digitCounts[i];
+  const percent = total ? count/total*100 : 0;
+  const item = document.createElement("div");
+  item.className = "digit";
+  item.innerHTML = "<strong>"+i+"</strong><span class='small'>"+percent.toFixed(1)+"%</span><div class='bar'><span style='width:"+percent+"%'></span></div>";
+  $("digitGrid").appendChild(item);
+ }
+}
+
+function updateSignal(digit) {
+ if (!ticks.length) return;
+
+ const strategy = $("strategy").value;
+ const target = Number($("targetDigit").value);
+ const current = digit === undefined ? ticks[ticks.length-1] : digit;
+
+ let result = "";
+ let explanation = "";
+
+ if (strategy === "EVEN") {
+  result = current%2===0 ? "EVEN OBSERVED" : "ODD OBSERVED";
+  explanation = "Latest digit is "+current+".";
+ } else if (strategy === "ODD") {
+  result = current%2!==0 ? "ODD OBSERVED" : "EVEN OBSERVED";
+  explanation = "Latest digit is "+current+".";
+ } else if (strategy === "OVER") {
+  result = current>5 ? "OVER 5 OBSERVED" : "NOT OVER 5";
+  explanation = "Latest digit: "+current+".";
+ } else if (strategy === "UNDER") {
+  result = current<4 ? "UNDER 4 OBSERVED" : "NOT UNDER 4";
+  explanation = "Latest digit: "+current+".";
+ } else if (strategy === "MATCHES") {
+  result = current===target ? "MATCH OBSERVED" : "NO MATCH";
+  explanation = "Target: "+target+". Latest digit: "+current+".";
+ } else if (strategy === "DIFFERS") {
+  result = current!==target ? "DIFFER OBSERVED" : "MATCH OBSERVED";
+  explanation = "Target: "+target+". Latest digit: "+current+".";
+ }
+
+ $("signal").textContent = result;
+ $("signalExplanation").textContent = explanation+" Observation only; not a prediction.";
+
+ const key = strategy+":"+current+":"+totalTicks;
+ if (key !== lastSignalKey && totalTicks>0) {
+  lastSignalKey = key;
+  signalCount++;
+  $("signalCount").textContent = signalCount;
+  addHistory(current,strategy,result);
+  playSound("signal");
+ }
+}
+
+function addHistory(digit,strategy,result) {
+ const body = $("history");
+ if (body.children.length===1 && body.textContent.includes("No signals")) {
+  body.innerHTML="";
+ }
+ const row = document.createElement("tr");
+ const values = [
+  new Date().toLocaleTimeString(),
+  symbol,
+  digit,
+  strategy,
+  result
+ ];
+ values.forEach(value=>{
+  const cell=document.createElement("td");
+  cell.textContent=value;
+  row.appendChild(cell);
+ });
+ body.prepend(row);
+ while(body.children.length>20) body.lastChild.remove();
+}
+
+function playSound(type) {
+ if (!$("soundEnabled").checked) return;
+ try {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  const ctx = new AudioContext();
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  const sounds = {
+   signal:[600,800],
+   positive:[800,1100],
+   negative:[350,220]
+  };
+
+  const notes = sounds[type] || sounds.signal;
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(notes[0],ctx.currentTime);
+  oscillator.frequency.setValueAtTime(notes[1],ctx.currentTime+0.16);
+  gain.gain.setValueAtTime(0.15,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+  oscillator.start();
+  oscillator.stop(ctx.currentTime+0.4);
+  oscillator.onended = () => ctx.close();
+ } catch(e) {
+  console.log("Audio unavailable",e);
+ }
+}
+
+updateAnalysis();
+</script>
+</body>
+</html>
